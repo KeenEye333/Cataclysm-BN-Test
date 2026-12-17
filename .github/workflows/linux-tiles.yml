@@ -1,0 +1,23 @@
+name: linux-tiles-only
+
+on:
+  push:
+    branches: [dialogue-media]
+  workflow_dispatch:
+
+permissions:
+  actions: read
+  contents: read
+  pull-requests: write
+
+jobs:
+  build:
+    uses: ./.github/workflows/build.yml
+    with:
+      version-label: "dialogue-media-test"
+      mode: ci
+      matrix-json: |
+        [
+          { "name": "Linux Curses, Tiles", "platform": "linux", "artifact": "linux-tiles-x64", "curses-artifact": "linux-curses-x64", "os": "ubuntu-24.04", "tiles": true, "sound": true, "ext": "tar.gz", "content-type": "application/gzip" }
+        ]
+    secrets: inherit
