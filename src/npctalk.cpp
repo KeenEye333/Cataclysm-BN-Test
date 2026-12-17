@@ -2251,6 +2251,12 @@ talk_topic dialogue::opt( dialogue_window &d_win, const std::string &npc_name,
                 continue;
             }
             ch = ev.get_first_input();
+            // Space or Escape closes a playing clip (27 is the Escape key code)
+            if( ( ch == ' ' || ch == 27 ) && dialogue_media::is_active() ) {
+                dialogue_media::stop();
+                ch = -1; // not a response choice, just redraw without the clip
+                continue;
+            }
             if( ch == KEY_UP ) {
                 if( selected_response > 0 ) {
                     selected_response -= 1;
