@@ -1224,6 +1224,12 @@ void npc::talk_to_u( bool radio_contact, bool enforce_first_topic )
     if( enforce_first_topic ) { d.add_topic( chatbin.first_topic ); }
 
     dialogue_window d_win;
+    // never leave a clip running after the conversation is over
+    struct media_guard {
+        ~media_guard() {
+            dialogue_media::stop();
+        }
+    } media_guard_instance;
     // Main dialogue loop
     do {
         if( chatbin.mission_selected != nullptr ) {
@@ -2224,6 +2230,13 @@ talk_topic dialogue::opt( dialogue_window &d_win, const std::string &npc_name,
         d_win.display_responses( response_lines, selected_response );
     } );
 
+    // While a clip is playing, wake up regularly so it can animate; always restore blocking input.
+    struct input_timeout_guard {
+        ~input_timeout_guard() {
+            inp_mngr.set_timeout( -1 );
+        }
+    } input_timeout_guard_instance;
+
     int ch;
     bool okay;
     const auto response_count = responses.size();
@@ -2231,7 +2244,13 @@ talk_topic dialogue::opt( dialogue_window &d_win, const std::string &npc_name,
         d_win.refresh_response_display();
         do {
             ui_manager::redraw();
-            ch = inp_mngr.get_input_event().get_first_input();
+            inp_mngr.set_timeout( dialogue_media::is_active() ? 33 : -1 );
+            const input_event ev = inp_mngr.get_input_event();
+            if( ev.type == input_event_t::timeout ) {
+                ch = -1; // just redraw, next frame of the clip
+                continue;
+            }
+            ch = ev.get_first_input();
             if( ch == KEY_UP ) {
                 if( selected_response > 0 ) {
                     selected_response -= 1;
@@ -2279,6 +2298,10 @@ talk_topic dialogue::opt( dialogue_window &d_win, const std::string &npc_name,
                                    colorize( _( "You" ), c_green ),
                                    response_lines[ch].text );
     d_win.add_to_history( response_printed );
+
+    if( chosen.media ) {
+        dialogue_media::play( *chosen.media );
+    }
 
     if( chosen.mission_selected != nullptr ) {
         beta->chatbin.mission_selected = chosen.mission_selected;
@@ -3341,6 +3364,8 @@ talk_response::talk_response( const JsonObject &jo )
     // TODO: mission_selected
     // TODO: skill
     // TODO: style
+
+    media = talk_media::from_json( jo );
 }
 
 json_talk_repeat_response::json_talk_repeat_response( const JsonObject &jo )

@@ -1,12 +1,14 @@
 #pragma once
 
 #include <functional>
+#include <optional>
 #include <set>
 #include <string>
 #include <type_traits>
 #include <utility>
 #include <vector>
 
+#include "dialogue_media.h"
 #include "dialogue_win.h"
 #include "npc.h"
 #include "player.h"
@@ -207,6 +209,9 @@ struct talk_response {
     skill_id skill = skill_id::NULL_ID();
     matype_id style = matype_id::NULL_ID();
     spell_id dialogue_spell;
+
+    /** Optional clip (webp/gif/png) shown when this response is chosen. Tiles build only. */
+    std::optional<talk_media> media;
 
     talk_effect_t success;
     talk_effect_t failure;

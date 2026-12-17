@@ -12,6 +12,7 @@
 #    include "cursesdef.h" // IWYU pragma: associated
 #    include "cursesport.h"
 #    include "debug.h"
+#    include "dialogue_media.h"
 #    include "sdl/dynamic_atlas.h"
 #    include "filesystem.h"
 #    include "sdl/font_loader.h"
@@ -525,6 +526,7 @@ void refresh_display()
     draw_quick_shortcuts();
     draw_virtual_joystick();
 #endif
+    dialogue_media::draw_overlay(); // clip shown by NPC dialogue, drawn above everything else
     SDL_RenderPresent( renderer.get() );
     SetRenderTarget( renderer, display_buffer );
 }
