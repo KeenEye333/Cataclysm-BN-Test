@@ -54,6 +54,7 @@ std::optional<talk_media> talk_media::from_json( const JsonObject &jo )
     }
     talk_media m;
     m.path = jo.get_string( "play" );
+    debugmsg( "MEDIA PARSED: %s", m.path );
     m.size = read_point( jo, "size", m.size, true );
     m.offset = read_point( jo, "offset", m.offset, false );
     m.align = jo.get_string( "align", "center" );
